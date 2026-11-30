@@ -269,6 +269,12 @@ object RuStrings : Strings {
         to: String,
     ) = "Перевести подходы «$removed» из $from в $to"
 
+    override fun mergeHalve(removed: String) =
+        "Разделить вес подходов «$removed» пополам, чтобы считать на сторону"
+
+    override fun mergeDouble(removed: String) =
+        "Удвоить вес подходов «$removed», чтобы считать всего"
+
     override val recalculate = "Пересчитать"
     override val keepAsRecorded = "Оставить как есть"
     override val saveChangesTitle = "Сохранить изменения?"

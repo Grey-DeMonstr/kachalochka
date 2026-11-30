@@ -503,7 +503,7 @@ the child's choice in memory, before the profile.
 `guessedLbStep` finds from the sets. `sideFactor` (`SideConversion.kt`) halves or doubles weights
 for a change to or from per side. `platformShift(from, to)` is the change that keeps each total the
 same under the new platform weight; `shiftedSets` applies it, with no weight below zero. The
-machine form, on save, applies the unit, then the sides, then the platform.
+machine form on save and a merge apply the unit, then the sides, then the platform.
 
 **Search.** `nameMatches` in `domain/gym` filters each machine search: the smallest Levenshtein
 distance from the typed text to a part of the name (Sellers' algorithm), against a limit that
@@ -580,8 +580,9 @@ showed.
    server does not answer, nothing is written.
 2. It writes `mergedMachines` and `mergedLinks`: the sets and photos moved, the own links moved
    (or deleted when the kept machine has them already), and the removed machine soft-deleted. With
-   `convert`, the moved sets take the unit of the kept machine (`convertedSets`). With `adjust`,
-   they take `platformShift(removed, kept)`.
+   `convert`, the moved sets take the unit of the kept machine (`convertedSets`). With `sides`,
+   they take its `sideFactor` (`sidedSets`). With `adjust`, they take
+   `platformShift(removed, kept)`.
 3. It writes sets first and the machine last, under `NonCancellable`, so a closed screen does not
    stop it halfway, and requests a sync.
 
@@ -879,8 +880,8 @@ model.
 - When a group read lands, it reads `FriendsRepository.groupPeaks`: first the kept answer, then,
   when the group read was fresh, the server's answer.
 - `friendRecords` gives one `FriendRecord` for each friend's machine of the open machine's
-  cluster that has sets: the record in the friend's own unit. `friendLine` shifts it by the
-  `platformShift` between the two machines.
+  cluster that has sets: the record in the friend's own unit. `friendLine` multiplies it by the
+  `sideFactor` and shifts it by the `platformShift` between the two machines.
 - A read for an account other than the followed one is dropped. A failed read keeps what an
   earlier read showed.
 

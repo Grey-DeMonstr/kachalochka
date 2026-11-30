@@ -20,6 +20,7 @@ import monster.greyde.kachalochka.core.domain.gym.anyNameMatches
 import monster.greyde.kachalochka.core.domain.gym.convertible
 import monster.greyde.kachalochka.core.domain.gym.nameMatches
 import monster.greyde.kachalochka.core.domain.gym.platformShift
+import monster.greyde.kachalochka.core.domain.gym.sideFactor
 import monster.greyde.kachalochka.core.domain.gym.suggestedToKeep
 import monster.greyde.kachalochka.core.domain.identity.CurrentUser
 import monster.greyde.kachalochka.core.domain.identity.UserId
@@ -74,6 +75,9 @@ data class MergeUi(
     /** The switch that converts the moved sets, offered between kilograms and pounds. */
     val convertText: String? = null,
     val convert: Boolean = true,
+    /** The switch that halves or doubles the moved sets, offered between total and per side. */
+    val sidesText: String? = null,
+    val sides: Boolean = true,
 )
 
 data class LinkChooserArgs(
@@ -203,6 +207,7 @@ class LinkChooserViewModel(
         val kept = pending.first { it.id == merge.kept }
         val removed = pending.first { it.id != merge.kept }
         val shift = platformShift(removed, kept)
+        val factor = sideFactor(removed.weightMode, kept.weightMode)
         val strings = AppStrings.current
         return merge.copy(
             text = strings.mergeText(kept.name, removed.name),
@@ -216,6 +221,12 @@ class LinkChooserViewModel(
                 strings
                     .mergeConvert(removed.name, unitLabel(removed), unitLabel(kept))
                     .takeIf { convertible(removed.unit, kept.unit) },
+            sidesText =
+                when {
+                    factor < 1.0 -> strings.mergeHalve(removed.name)
+                    factor > 1.0 -> strings.mergeDouble(removed.name)
+                    else -> null
+                },
         )
     }
 
@@ -235,6 +246,11 @@ class LinkChooserViewModel(
         mutableState.value = mutableState.value.copy(merge = merge.copy(convert = convert))
     }
 
+    fun setSides(sides: Boolean) {
+        val merge = mutableState.value.merge ?: return
+        mutableState.value = mutableState.value.copy(merge = merge.copy(sides = sides))
+    }
+
     fun cancelMerge() = closeMerge(error = null)
 
     private fun closeMerge(error: String?) {
@@ -249,7 +265,16 @@ class LinkChooserViewModel(
         val removed = merge.choices.first { it.id != kept }.id
         val mergedFor = shownFor
         writes.launch {
-            when (catalogue.merge(mergedFor, kept, removed, merge.convert, merge.adjust)) {
+            when (
+                catalogue.merge(
+                    mergedFor,
+                    kept,
+                    removed,
+                    merge.convert,
+                    merge.sides,
+                    merge.adjust,
+                )
+            ) {
                 MergeOutcome.Done -> {
                     closeMerge(error = null)
                     onDone(kept)

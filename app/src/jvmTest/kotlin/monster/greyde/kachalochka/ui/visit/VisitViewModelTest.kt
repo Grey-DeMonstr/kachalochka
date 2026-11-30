@@ -2331,6 +2331,47 @@ class VisitViewModelTest {
         }
 
     @Test
+    fun a_friend_s_total_reads_per_side_on_the_viewer_s_per_side_machine() =
+        runTest {
+            val two = twoAccountGym()
+            two.machines.upsert(ivanPress.copy(weightMode = WeightMode.PerSide))
+            two.olegTrainedOn(ivanPress, ivanFriend)
+
+            val vm = viewModel(two).also { it.selectMachine(ivanPress.id) }
+
+            assertEquals(
+                listOf("Oleg · 42.5 kg × 6"),
+                vm.state.value
+                    ?.page
+                    ?.friends
+                    ?.map { "${it.name} · ${it.text}" },
+            )
+        }
+
+    @Test
+    fun a_friend_s_side_reads_in_total_on_the_viewer_s_total_machine() =
+        runTest {
+            val two = twoAccountGym()
+            two.machines.upsert(ivanPress.copy(platformWeight = 20.0))
+            two.olegTrainedOn(ivanPress, ivanFriend)
+            two.friends.machines[0] =
+                two.friends.machines
+                    .single()
+                    .copy(weightMode = WeightMode.PerSide, platformWeight = 10.0)
+
+            val vm = viewModel(two).also { it.selectMachine(ivanPress.id) }
+
+            // 2 × 85 on a 10 kg platform is 180 in all, which is 160 on a 20 kg platform.
+            assertEquals(
+                listOf("Oleg · 160 kg × 6"),
+                vm.state.value
+                    ?.page
+                    ?.friends
+                    ?.map { "${it.name} · ${it.text}" },
+            )
+        }
+
+    @Test
     fun a_friend_s_record_reads_in_the_unit_of_the_viewer() {
         val two = twoAccountGym()
         two.olegTrainedOn(ivanPress, ivanFriend)

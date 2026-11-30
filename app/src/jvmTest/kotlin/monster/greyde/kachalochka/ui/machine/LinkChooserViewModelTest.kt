@@ -17,6 +17,7 @@ import monster.greyde.kachalochka.core.domain.gym.MachineLinkRepository
 import monster.greyde.kachalochka.core.domain.gym.MachineRepository
 import monster.greyde.kachalochka.core.domain.gym.Photo
 import monster.greyde.kachalochka.core.domain.gym.VisitId
+import monster.greyde.kachalochka.core.domain.gym.WeightMode
 import monster.greyde.kachalochka.core.domain.gym.WeightUnit
 import monster.greyde.kachalochka.core.domain.gym.WorkoutSet
 import monster.greyde.kachalochka.core.domain.gym.WorkoutSetId
@@ -579,6 +580,81 @@ class LinkChooserViewModelTest {
             gym.sets.rows
                 .getValue(imported.id)
                 .weight,
+        )
+    }
+
+    /** [duplicate] holds totals; [press], used last, counts per side. */
+    private fun sidesDiffer(): WorkoutSet {
+        val imported = set(duplicate, 0)
+        runBlocking {
+            gym.machines.upsert(press.copy(weightMode = WeightMode.PerSide))
+            gym.sets.upsert(imported)
+            gym.sets.upsert(set(press, 10))
+        }
+        return imported
+    }
+
+    @Test
+    fun differing_sides_offer_to_recalculate_the_moved_sets() {
+        val imported = sidesDiffer()
+        gym.clock.current += 1.days
+        val vm = viewModel()
+
+        vm.chooseOwn(duplicate.id)
+
+        val merge = vm.state.value.merge!!
+        assertEquals("Halve the sets of \"Leg press 2\" to count per side", merge.sidesText)
+        assertTrue(merge.sides)
+        vm.confirmMerge {}
+        assertEquals(
+            imported.weight / 2,
+            gym.sets.rows
+                .getValue(imported.id)
+                .weight,
+        )
+    }
+
+    @Test
+    fun the_moved_sets_keep_their_sides_when_asked_to() {
+        val imported = sidesDiffer()
+        val vm = viewModel()
+
+        vm.chooseOwn(duplicate.id)
+        vm.setSides(false)
+        vm.confirmMerge {}
+
+        assertEquals(
+            imported.weight,
+            gym.sets.rows
+                .getValue(imported.id)
+                .weight,
+        )
+    }
+
+    @Test
+    fun a_kept_total_machine_offers_to_double_the_moved_sides() {
+        sidesDiffer()
+        val vm = viewModel()
+
+        vm.chooseOwn(duplicate.id)
+        vm.keep(duplicate.id)
+
+        assertEquals(
+            "Double the sets of \"Leg press\" to count in total",
+            vm.state.value.merge
+                ?.sidesText,
+        )
+    }
+
+    @Test
+    fun equal_sides_offer_no_recalculation() {
+        val vm = viewModel()
+
+        vm.chooseOwn(duplicate.id)
+
+        assertNull(
+            vm.state.value.merge
+                ?.sidesText,
         )
     }
 

@@ -119,6 +119,7 @@ fun LinkChooserScreen(
             onKeep = viewModel::keep,
             onAdjust = viewModel::setAdjust,
             onConvert = viewModel::setConvert,
+            onSides = viewModel::setSides,
             onConfirm = { viewModel.confirmMerge(onMerged) },
             onCancel = viewModel::cancelMerge,
         )
@@ -131,6 +132,7 @@ private fun MergeDialog(
     onKeep: (MachineId) -> Unit,
     onAdjust: (Boolean) -> Unit,
     onConvert: (Boolean) -> Unit,
+    onSides: (Boolean) -> Unit,
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
 ) {
@@ -147,6 +149,9 @@ private fun MergeDialog(
                 Text(merge.text)
                 merge.convertText?.let {
                     MergeSwitch(it, merge.convert, onConvert, "merge-convert")
+                }
+                merge.sidesText?.let {
+                    MergeSwitch(it, merge.sides, onSides, "merge-sides")
                 }
                 merge.adjustText?.let {
                     MergeSwitch(it, merge.adjust, onAdjust, "merge-adjust")

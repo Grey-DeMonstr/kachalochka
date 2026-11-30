@@ -252,6 +252,10 @@ object EnStrings : Strings {
         to: String,
     ) = "Convert the sets of \"$removed\" from $from to $to"
 
+    override fun mergeHalve(removed: String) = "Halve the sets of \"$removed\" to count per side"
+
+    override fun mergeDouble(removed: String) = "Double the sets of \"$removed\" to count in total"
+
     override val recalculate = "Recalculate"
     override val keepAsRecorded = "Keep as recorded"
     override val saveChangesTitle = "Save changes?"

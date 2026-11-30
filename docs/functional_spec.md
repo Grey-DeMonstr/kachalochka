@@ -143,10 +143,14 @@ The page shows, from the top:
    another day, this is the visit before that day, and the days count from that day.
 5. The record of each friend on the machine: avatar, name and record ("Oleg  85 kg × 6"). Each
    friend who has a linked machine with a set on it has a row, in the order of the names. A
-   friend with two linked machines has two rows. The weight uses the platform weight of the
-   account's own machine, so that it compares with its sets. Example: here the platform is
-   20 kg; a friend's record is +25 kg on a 10 kg platform; the row shows 15 kg. While the set
-   form edits a set, these rows are hidden.
+   friend with two linked machines has two rows. The weight counts as on the account's own
+   machine, so that it compares with its sets:
+   - It uses the platform weight of the own machine. Example: here the platform is 20 kg; a
+     friend's record is +25 kg on a 10 kg platform; the row shows 15 kg.
+   - It counts in total or per side as the own machine does. Example: here the weight counts
+     per side; a friend's record is 70 kg in total; the row shows 35 kg.
+
+   While the set form edits a set, these rows are hidden.
 6. "Today · 3 sets" (or the date of another day), then the sets of the day, for example
    "#1  (-)29.5 kg × 10", then the comment of the set on one line. A tap on a set opens it for
    editing.
@@ -497,6 +501,10 @@ machine that stays.
 - When one machine is in kg and the other in lb, a check box (on by default) converts the moved
   weights to the unit of the machine that stays: `Convert the sets of "…" from kg to lb`. The
   platform weights are then compared in that unit.
+- When one machine counts the weight in total and the other per side, a check box (on by default)
+  halves or doubles the moved weights: `Halve the sets of "…" to count per side` or
+  `Double the sets of "…" to count in total`.
+- The check boxes apply in this order: unit, sides, platform.
 - Friends that linked to the deleted machine become linked to the machine that stays.
 - The form of the machine that stays replaces the list. Unsaved edits of the old form are dropped.
 

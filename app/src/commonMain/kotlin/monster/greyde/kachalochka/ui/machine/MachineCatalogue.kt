@@ -42,6 +42,8 @@ import monster.greyde.kachalochka.core.domain.gym.mergedMachines
 import monster.greyde.kachalochka.core.domain.gym.missingDirectLinks
 import monster.greyde.kachalochka.core.domain.gym.ownStandIn
 import monster.greyde.kachalochka.core.domain.gym.platformShift
+import monster.greyde.kachalochka.core.domain.gym.sideFactor
+import monster.greyde.kachalochka.core.domain.gym.sidedSets
 import monster.greyde.kachalochka.core.domain.identity.UserId
 import monster.greyde.kachalochka.ui.account.AccountAvatars
 import monster.greyde.kachalochka.ui.account.accountAvatar
@@ -241,17 +243,19 @@ class MachineCatalogue(
 
     /**
      * Merges [owner]'s [removed] into [kept]; the moved sets are converted to the kept unit when
-     * [convert] and keep their totals under the kept platform when [adjust]. Friends' links into
-     * [removed] can move only on the server, so signed in it goes first and nothing is written
-     * when it does not answer. Once it has answered, the local rows follow even if the caller is
-     * cancelled: sets, own links, photos, the machine last, then one sync request. Gone when a
-     * machine is no longer [owner]'s live one or [owner] is no longer the active account.
+     * [convert], to the kept sides when [sides], and keep their totals under the kept platform
+     * when [adjust]. Friends' links into [removed] can move only on the server, so signed in it
+     * goes first and nothing is written when it does not answer. Once it has answered, the local
+     * rows follow even if the caller is cancelled: sets, own links, photos, the machine last, then
+     * one sync request. Gone when a machine is no longer [owner]'s live one or [owner] is no
+     * longer the active account.
      */
     suspend fun merge(
         owner: UserId?,
         kept: MachineId,
         removed: MachineId,
         convert: Boolean,
+        sides: Boolean,
         adjust: Boolean,
     ): MergeOutcome {
         val keptRow = liveOwn(kept, owner)
@@ -263,21 +267,18 @@ class MachineCatalogue(
         withContext(NonCancellable) {
             val now = clock.now()
             val moved = sets.forMachine(removed).filter { it.userId == owner }
+            val converted =
+                if (convert) {
+                    convertedSets(moved, removedRow.unit, keptRow.unit, keptRow.weightStep, now)
+                } else {
+                    moved
+                }
+            val factor = if (sides) sideFactor(removedRow.weightMode, keptRow.weightMode) else 1.0
             val rows =
                 mergedMachines(
                     keptRow,
                     removedRow,
-                    if (convert) {
-                        convertedSets(
-                            moved,
-                            removedRow.unit,
-                            keptRow.unit,
-                            keptRow.weightStep,
-                            now,
-                        )
-                    } else {
-                        moved
-                    },
+                    sidedSets(converted, factor, now),
                     now,
                     photos.forMachine(removed).filter { it.userId == owner },
                     if (adjust) platformShift(removedRow, keptRow) else 0.0,

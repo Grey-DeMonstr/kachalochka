@@ -232,6 +232,10 @@ interface Strings {
         to: String,
     ): String
 
+    fun mergeHalve(removed: String): String
+
+    fun mergeDouble(removed: String): String
+
     val recalculate: String
     val keepAsRecorded: String
     val saveChangesTitle: String

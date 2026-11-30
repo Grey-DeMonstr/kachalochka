@@ -20,6 +20,7 @@ import monster.greyde.kachalochka.core.domain.gym.MachineRepository
 import monster.greyde.kachalochka.core.domain.gym.Photo
 import monster.greyde.kachalochka.core.domain.gym.Visit
 import monster.greyde.kachalochka.core.domain.gym.VisitId
+import monster.greyde.kachalochka.core.domain.gym.WeightMode
 import monster.greyde.kachalochka.core.domain.gym.WeightUnit
 import monster.greyde.kachalochka.core.domain.gym.WorkoutSet
 import monster.greyde.kachalochka.core.domain.gym.WorkoutSetId
@@ -623,8 +624,9 @@ class MachineCatalogueTest {
         kept: Machine,
         removed: Machine,
         convert: Boolean = false,
+        sides: Boolean = false,
         adjust: Boolean = false,
-    ) = catalogue.merge(owner, kept.id, removed.id, convert = convert, adjust = adjust)
+    ) = catalogue.merge(owner, kept.id, removed.id, convert, sides, adjust)
 
     /** Ivan's second machine, read with the group so the last group read is in memory. */
     private suspend fun mineWithGroupRead(): Machine {
@@ -810,6 +812,26 @@ class MachineCatalogueTest {
         }
 
     @Test
+    fun a_merge_halves_the_moved_sets_for_a_kept_per_side_machine_when_asked() =
+        runTest {
+            val removed = Machine.new("Press", ME.userId, t0)
+            val kept = myPress.copy(weightMode = WeightMode.PerSide)
+            gym.machines.upsert(removed)
+            gym.machines.upsert(kept)
+            val imported = set(removed)
+            gym.sets.upsert(imported)
+
+            merge(ME.userId, kept = kept, removed = removed, sides = true)
+
+            assertEquals(
+                imported.weight / 2,
+                gym.sets.rows
+                    .getValue(imported.id)
+                    .weight,
+            )
+        }
+
+    @Test
     fun a_merge_keeps_the_moved_sets_totals_under_the_kept_platform_when_asked() =
         runTest {
             val removed = Machine.new("Press", ME.userId, t0)
@@ -862,7 +884,14 @@ class MachineCatalogueTest {
 
             gym
                 .catalogueOver(links, machines, sets)
-                .merge(ME.userId, myPress.id, removed.id, convert = false, adjust = false)
+                .merge(
+                    ME.userId,
+                    myPress.id,
+                    removed.id,
+                    convert = false,
+                    sides = false,
+                    adjust = false,
+                )
 
             assertEquals(listOf("set", "link", "machine"), order)
         }
@@ -913,7 +942,7 @@ class MachineCatalogueTest {
             device.machines.upsert(removed)
             device.machines.upsert(kept)
 
-            val outcome = device.catalogue.merge(null, kept.id, removed.id, false, false)
+            val outcome = device.catalogue.merge(null, kept.id, removed.id, false, false, false)
 
             assertEquals(MergeOutcome.Done, outcome)
             assertTrue(

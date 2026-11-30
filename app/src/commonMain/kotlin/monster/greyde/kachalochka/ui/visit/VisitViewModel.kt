@@ -37,6 +37,7 @@ import monster.greyde.kachalochka.core.domain.gym.pyramidGroups
 import monster.greyde.kachalochka.core.domain.gym.roundWeight
 import monster.greyde.kachalochka.core.domain.gym.setMovedTo
 import monster.greyde.kachalochka.core.domain.gym.shownOn
+import monster.greyde.kachalochka.core.domain.gym.sideFactor
 import monster.greyde.kachalochka.core.domain.gym.sortedTags
 import monster.greyde.kachalochka.core.domain.gym.suggestNextSet
 import monster.greyde.kachalochka.core.domain.gym.visitOrder
@@ -626,13 +627,17 @@ class VisitViewModel(
         publish()
     }
 
-    /** [record]'s weight counts on [mine]'s platform, so it compares with the viewer's own. */
+    /**
+     * [record]'s weight counts by [mine]'s sides and on its platform, so it compares with the
+     * viewer's own.
+     */
     private fun friendLine(
         record: FriendRecord,
         mine: Machine,
     ): FriendLineUi {
+        val sided = record.record.weight * sideFactor(record.machine.weightMode, mine.weightMode)
         val shift = -platformShift(mine, record.machine)
-        val weight = roundWeight(record.record.weight + shift).coerceAtLeast(0.0)
+        val weight = roundWeight(sided + shift).coerceAtLeast(0.0)
         return FriendLineUi(
             record.friend.userId,
             record.friend.displayName,
