@@ -1,5 +1,11 @@
 Kachalochka - Changelog
 
+1.9.8
+
+- Fixed: a friend's record on the set screen now counts per side or in total as your machine does.
+- Merging a per-side machine with a total one can halve or double the moved sets.
+
+
 1.9.7
 
 - On the Measures screen, the order button is in the top bar, the same as on the visit screen.
