@@ -757,6 +757,24 @@ class SchemaMigrationTest {
         assertEquals(null, number("SELECT lastPullAt FROM syncState WHERE user_id = 'ivan'"))
     }
 
+    @Test
+    fun version_23_machines_have_no_platform_answer_and_every_row_is_pulled_again() {
+        KachalochkaDatabase.Schema.create(driver)
+        version12MachineTable()
+        exec("ALTER TABLE machine ADD COLUMN tags TEXT NOT NULL DEFAULT '[]'")
+        exec("ALTER TABLE machine ADD COLUMN cover_photo TEXT")
+        exec(
+            "INSERT INTO machine(id, name, weight_mode, unit, weight_step, updated_at) " +
+                "VALUES ('press', 'Press', 'per_side', 'kg', 2.5, 1)",
+        )
+        exec("INSERT INTO syncState(user_id, lastPullAt) VALUES ('ivan', 9)")
+
+        KachalochkaDatabase.Schema.migrate(driver, 23, 24)
+
+        assertEquals(null, number("SELECT platform_per_side FROM machine WHERE id = 'press'"))
+        assertEquals(null, number("SELECT lastPullAt FROM syncState WHERE user_id = 'ivan'"))
+    }
+
     private fun dropNewerTables() {
         exec("DROP TABLE tag")
         exec("DROP TABLE machine_tag")

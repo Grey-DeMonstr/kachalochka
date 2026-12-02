@@ -234,6 +234,10 @@ interface Strings {
 
     fun mergeHalve(removed: String): String
 
+    val platformQuestionTitle: String
+    val platformQuestionText: String
+    val later: String
+
     fun mergeDouble(removed: String): String
 
     val recalculate: String

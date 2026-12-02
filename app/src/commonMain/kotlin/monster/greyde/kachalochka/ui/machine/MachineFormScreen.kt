@@ -226,6 +226,10 @@ fun MachineFormScreen(
                 onChange =
                     { v: Boolean -> viewModel.update { it.copy(platformIncluded = v) } }
                         .takeUnless { readOnly },
+                perSide = state.platformPerSide.takeIf { state.weightMode == WeightMode.PerSide },
+                onPerSide =
+                    { v: Boolean -> viewModel.update { it.copy(platformPerSide = v) } }
+                        .takeUnless { readOnly },
             )
             UnitRow(state.unit, onSelect = viewModel::chooseUnit)
             if (state.unit == WeightUnit.Custom) {
@@ -697,6 +701,8 @@ private fun NumberField(
 private fun PlatformIncludedCard(
     included: Boolean,
     onChange: ((Boolean) -> Unit)?,
+    perSide: Boolean?,
+    onPerSide: ((Boolean) -> Unit)?,
 ) {
     val colors = MaterialTheme.colorScheme
     Column(
@@ -727,6 +733,19 @@ private fun PlatformIncludedCard(
             fontSize = 12.sp,
             color = colors.onBackground.copy(alpha = 0.50f),
         )
+        if (perSide != null) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Checkbox(
+                    checked = perSide,
+                    onCheckedChange = onPerSide,
+                    modifier = Modifier.testTag("platform-per-side"),
+                )
+                Text(strings().choicePerSide, fontSize = 15.sp, color = colors.onBackground)
+            }
+        }
     }
 }
 

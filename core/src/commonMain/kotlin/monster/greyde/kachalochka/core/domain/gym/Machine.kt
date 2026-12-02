@@ -24,6 +24,8 @@ data class Machine(
     val tags: Set<String> = emptySet(),
     /** The photo chosen to stand for the machine; see [coverPhoto]. */
     val coverPhoto: PhotoId? = null,
+    /** True when a per-side weight has the platform weight on each side; null until answered. */
+    val platformPerSide: Boolean? = null,
 ) {
     companion object {
         fun new(
@@ -44,6 +46,7 @@ data class Machine(
                 weightStep = 2.5,
                 updatedAt = now,
                 deleted = false,
+                platformPerSide = false,
             )
     }
 }

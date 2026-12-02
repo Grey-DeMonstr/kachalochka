@@ -502,8 +502,18 @@ the child's choice in memory, before the profile.
 `convertedWeight` rounds pounds to 0.1 kg and kilograms to a multiple of a pound step, which
 `guessedLbStep` finds from the sets. `sideFactor` (`SideConversion.kt`) halves or doubles weights
 for a change to or from per side. `platformShift(from, to)` is the change that keeps each total the
-same under the new platform weight; `shiftedSets` applies it, with no weight below zero. The
-machine form on save and a merge apply the unit, then the sides, then the platform.
+same under the new platform weight, divided by two when `to` counts per side; `shiftedSets`
+applies it, with no weight below zero. The machine form on save, a merge and a friend's record on
+the machine page apply the unit, then the sides, then the platform.
+
+**Platform per side.** `machine.platform_per_side` (migration `0032`, `23.sqm`) is true when a
+per-side weight has the platform weight on each side, so the total has it two times. Null means
+that the owner has not answered, and counts as false. `Machine.new` and each save of the machine
+form write true or false. `MachineRow.platformPerSide` defaults to null, so a kept friend answer
+from before the column reads; the wire leaves the default out, and null never replaces a value.
+`PlatformQuestionViewModel` lists the active account's own machines where the answer changes a
+total and is null; `PlatformQuestionPrompt` in `App.kt` shows them at start and for each account
+change, but not for a trainee. A saved answer writes only the machine.
 
 **Search.** `nameMatches` in `domain/gym` filters each machine search: the smallest Levenshtein
 distance from the typed text to a part of the name (Sellers' algorithm), against a limit that
@@ -880,8 +890,9 @@ model.
 - When a group read lands, it reads `FriendsRepository.groupPeaks`: first the kept answer, then,
   when the group read was fresh, the server's answer.
 - `friendRecords` gives one `FriendRecord` for each friend's machine of the open machine's
-  cluster that has sets: the record in the friend's own unit. `friendLine` multiplies it by the
-  `sideFactor` and shifts it by the `platformShift` between the two machines.
+  cluster that has sets: the record in the friend's own unit. `friendLine` converts it to the
+  own machine's unit, multiplies it by the `sideFactor`, shifts it by the `platformShift` between
+  the two machines and formats it with the own machine.
 - A read for an account other than the followed one is dropped. A failed read keeps what an
   earlier read showed.
 

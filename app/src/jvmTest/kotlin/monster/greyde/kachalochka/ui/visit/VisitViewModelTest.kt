@@ -2372,6 +2372,26 @@ class VisitViewModelTest {
         }
 
     @Test
+    fun a_friend_s_bar_splits_between_the_sides_of_the_viewer_s_machine() =
+        runTest {
+            val two = twoAccountGym()
+            two.machines.upsert(ivanPress.copy(weightMode = WeightMode.PerSide))
+            two.olegTrainedOn(ivanPress, ivanFriend)
+            two.friends.machines[0] = two.friends.machines[0].copy(platformWeight = 20.0)
+
+            val vm = viewModel(two).also { it.selectMachine(ivanPress.id) }
+
+            // 85 on a 20 kg bar is 105 in all: 52.5 on each side.
+            assertEquals(
+                listOf("Oleg · 52.5 kg × 6"),
+                vm.state.value
+                    ?.page
+                    ?.friends
+                    ?.map { "${it.name} · ${it.text}" },
+            )
+        }
+
+    @Test
     fun a_friend_s_record_reads_in_the_unit_of_the_viewer() {
         val two = twoAccountGym()
         two.olegTrainedOn(ivanPress, ivanFriend)
@@ -2383,7 +2403,7 @@ class VisitViewModelTest {
         val vm = viewModel(two).also { it.selectMachine(ivanPress.id) }
 
         assertEquals(
-            listOf("Oleg · 38.5 kg × 6"),
+            listOf("Oleg · 38.6 kg × 6"),
             vm.state.value
                 ?.page
                 ?.friends

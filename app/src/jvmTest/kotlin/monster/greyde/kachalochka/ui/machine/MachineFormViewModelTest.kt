@@ -737,6 +737,7 @@ class MachineFormViewModelTest {
                     weightMode = WeightMode.PerSide,
                     platformWeight = 20.0,
                     weightStep = 5.0,
+                    platformPerSide = true,
                 )
             on.friends.machines += olegs
             val mine = Machine.new("Leg press", ME.userId, t0)
@@ -761,6 +762,7 @@ class MachineFormViewModelTest {
 
             val form = vm.state.value
             assertEquals(WeightMode.PerSide to "20", form.weightMode to form.platformWeight)
+            assertTrue(form.platformPerSide)
             assertEquals("5", form.weightStep)
             vm.save {}
             assertNotNull(vm.recalculation.value)
@@ -900,6 +902,49 @@ class MachineFormViewModelTest {
 
             assertEquals(press.id, saved)
             assertNull(vm.recalculation.value)
+        }
+
+    @Test
+    fun the_platform_per_side_choice_is_saved_and_read_back() =
+        runTest {
+            val row =
+                Machine
+                    .new("Low row", null, t0)
+                    .copy(weightMode = WeightMode.PerSide, platformPerSide = null)
+            gym.machines.upsert(row)
+            val vm = viewModel(MachineFormArgs(row.id, null, "")).also { it.load() }
+            assertFalse(vm.state.value.platformPerSide)
+
+            vm.update { it.copy(platformPerSide = true) }
+            vm.save {}
+
+            assertEquals(true, gym.machines.byId(row.id)?.platformPerSide)
+            val reopened = viewModel(MachineFormArgs(row.id, null, "")).also { it.load() }
+            assertTrue(reopened.state.value.platformPerSide)
+        }
+
+    @Test
+    fun a_platform_moved_to_each_side_over_recorded_sets_asks_to_recalculate_them() =
+        runTest {
+            val row =
+                Machine
+                    .new("Low row", null, t0)
+                    .copy(weightMode = WeightMode.PerSide, platformWeight = 20.0)
+            gym.machines.upsert(row)
+            gym.sets.upsert(setOn(row))
+            val vm = viewModel(MachineFormArgs(row.id, null, "")).also { it.load() }
+
+            vm.update { it.copy(platformPerSide = true) }
+            vm.save {}
+
+            // Each side carries 10 kg more platform, so each side's weight is 10 kg less.
+            assertEquals(
+                RecalculationUi(
+                    "The platform changed. Change the weight of the recorded sets (1 set) by " +
+                        "−10 kg, so that their totals stay the same?",
+                ),
+                vm.recalculation.value,
+            )
         }
 
     /** A kilogram machine with a 20 kg platform and sets read off a 5 lb stack. */

@@ -252,6 +252,12 @@ object EnStrings : Strings {
         to: String,
     ) = "Convert the sets of \"$removed\" from $from to $to"
 
+    override val platformQuestionTitle = "Platform weight per side?"
+    override val platformQuestionText =
+        "These machines count the weight per side. Mark each one whose platform weight is for " +
+            "each side, not for the whole machine."
+    override val later = "Later"
+
     override fun mergeHalve(removed: String) = "Halve the sets of \"$removed\" to count per side"
 
     override fun mergeDouble(removed: String) = "Double the sets of \"$removed\" to count in total"

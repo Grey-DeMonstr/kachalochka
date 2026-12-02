@@ -61,6 +61,41 @@ class PlatformShiftTest {
     }
 
     @Test
+    fun a_per_side_weight_takes_half_the_platform_difference() {
+        val bar = platform(20.0, included = false)
+        val perSide = bare.copy(weightMode = WeightMode.PerSide)
+
+        assertEquals(10.0, platformShift(from = bar, to = perSide))
+    }
+
+    @Test
+    fun a_platform_per_side_counts_once_for_each_side() {
+        val handles =
+            platform(5.0, included = false)
+                .copy(weightMode = WeightMode.PerSide, platformPerSide = true)
+        val bar = platform(10.0, included = false).copy(weightMode = WeightMode.PerSide)
+
+        assertEquals(0.0, platformShift(from = handles, to = bar))
+    }
+
+    @Test
+    fun an_unanswered_platform_counts_for_the_whole_machine() {
+        val unanswered =
+            platform(10.0, included = false)
+                .copy(weightMode = WeightMode.PerSide, platformPerSide = null)
+        val whole = unanswered.copy(platformPerSide = false)
+
+        assertEquals(0.0, platformShift(from = unanswered, to = whole))
+    }
+
+    @Test
+    fun the_per_side_choice_means_nothing_when_the_weight_counts_in_total() {
+        val total = platform(10.0, included = false).copy(platformPerSide = true)
+
+        assertEquals(0.0, platformShift(from = total, to = platform(10.0, included = false)))
+    }
+
+    @Test
     fun shifted_sets_keep_everything_but_the_weight_and_the_update_time() {
         val recorded = set(70.0)
 

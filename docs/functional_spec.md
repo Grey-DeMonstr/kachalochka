@@ -145,6 +145,7 @@ The page shows, from the top:
    friend who has a linked machine with a set on it has a row, in the order of the names. A
    friend with two linked machines has two rows. The weight counts as on the account's own
    machine, so that it compares with its sets:
+   - It is in the unit of the own machine.
    - It uses the platform weight of the own machine. Example: here the platform is 20 kg; a
      friend's record is +25 kg on a 10 kg platform; the row shows 15 kg.
    - It counts in total or per side as the own machine does. Example: here the weight counts
@@ -396,7 +397,7 @@ The form has no title. For a saved machine, a chart button in the top bar opens 
 | "Name" | The name |
 | "Comment" | The setup note |
 | "How the weight counts" | "Total", "Per side" or "Gravitron". "Gravitron" tells that the weight counts as negative: less is better |
-| "Platform weight" | The platform weight, and if it is added to the recorded weight |
+| "Platform weight" | The platform weight, and if it is added to the recorded weight. With "Per side", a check box "Per side" tells that the platform weight is for each side, as on a machine with two handles; else it is for the whole machine, as on a barbell |
 | Unit | kg, lb or an own unit such as "plate" (up to 12 characters). An own unit shows after each weight and never converts |
 | "Weight step" | Any positive number |
 
@@ -446,11 +447,12 @@ when the change has an effect on the recorded weights. The question names each c
 |---|---|
 | Unit kg ↔ lb | Converts each recorded weight: kg to lb to the new step, lb to kg to 0.1 kg |
 | "Total" ↔ "Per side" | Halves or doubles each recorded weight |
-| Platform weight, or if it is added | Changes each weight so that the total stays the same, never below zero |
+| Platform weight, if it is added, or if it is per side | Changes each weight so that the total stays the same, never below zero |
 | To or from "Gravitron" | Nothing: the weights stay |
 
-The total of a set is its weight, plus the platform weight when the platform is not added to the
-recorded weight. "Recalculate" applies the changes in this order: unit, sides, platform.
+The total of a set is its weight, two times with "Per side", plus the platform weight when the
+platform is not added to the recorded weight, two times when the platform is per side.
+"Recalculate" applies the changes in this order: unit, sides, platform.
 "Keep as recorded" keeps the recorded weights. Both save the machine. When you close the
 question without a choice, nothing is saved.
 
@@ -474,6 +476,13 @@ form. Else it asks "Save changes?":
   trainee's machine. It asks "Delete the machine?" (`"Leg press" will disappear from the list.`).
   "Delete" deletes the machine, its photos and the own links to friends' machines, also without
   a network, and closes the form.
+
+**Platform weight per side at start.** When the app starts or the account changes, it looks for the
+account's own machines that count the weight per side and have a platform weight that is not
+added to the recorded weight and not yet marked as for each side or for the whole machine. For
+these, a dialog "Platform weight per side?" lists each machine with its platform weight and a
+check box. "Save" keeps the answers and changes no recorded set. "Later" closes the dialog until
+the next start. A trainer does not see the dialog for a trainee.
 
 ### 5.5 Link and merge
 
@@ -512,8 +521,9 @@ machine that stays.
 [10.3](#103-links-between-machines)). The form opens again.
 
 "Copy settings", above the friends' machines, is off by default. When it is on, the link
-also copies the name, the weight mode, the platform weight, the unit and the step of the friend's
-machine into the form, and adds its tags. The save then asks about recorded sets as each edit does.
+also copies the name, the weight mode, the platform weight and if it is per side, the unit and the
+step of the friend's machine into the form, and adds its tags. The save then asks about recorded
+sets as each edit does.
 
 ### 5.6 Friend's machine
 

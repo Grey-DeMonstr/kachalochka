@@ -80,7 +80,8 @@ _Avoid_: description
 
 **Platform weight**:
 The weight of the machine itself, such as a sled or a bar. It is added to each set's weight or is
-already part of it.
+already part of it. With a per-side weight it is for the whole machine, as a bar, or for each
+side, as the handles of a low row.
 _UI_: Вес платформы
 _Avoid_: base weight, default weight
 

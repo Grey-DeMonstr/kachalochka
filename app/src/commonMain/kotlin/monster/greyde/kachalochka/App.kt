@@ -80,6 +80,7 @@ import monster.greyde.kachalochka.ui.machine.MachineFormScreen
 import monster.greyde.kachalochka.ui.machine.MachineListScreen
 import monster.greyde.kachalochka.ui.machine.MachinePickerScreen
 import monster.greyde.kachalochka.ui.machine.MineChooserScreen
+import monster.greyde.kachalochka.ui.machine.PlatformQuestionPrompt
 import monster.greyde.kachalochka.ui.measures.BodyFatScreen
 import monster.greyde.kachalochka.ui.measures.MeasureScreen
 import monster.greyde.kachalochka.ui.measures.MeasurementFormScreen
@@ -611,6 +612,8 @@ fun App() {
                 )
             }
             if (inviteMissing) InviteMissingDialog(onDismiss = { inviteMissing = false })
+            // A trainer may not change a trainee's machines.
+            PlatformQuestionPrompt(accounts.activeId, ready = !accounts.traineeActive)
             // A code kept while signed out goes to whichever account signs in next.
             val ready = accounts.activeId != null && !accounts.managedActive
             PendingLinkPrompt(

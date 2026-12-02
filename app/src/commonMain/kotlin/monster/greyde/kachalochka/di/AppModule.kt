@@ -44,6 +44,7 @@ import monster.greyde.kachalochka.ui.machine.MachineListViewModel
 import monster.greyde.kachalochka.ui.machine.MachinePickerViewModel
 import monster.greyde.kachalochka.ui.machine.MachineReads
 import monster.greyde.kachalochka.ui.machine.MineChooserViewModel
+import monster.greyde.kachalochka.ui.machine.PlatformQuestionViewModel
 import monster.greyde.kachalochka.ui.measures.BodyFatViewModel
 import monster.greyde.kachalochka.ui.measures.MeasureViewModel
 import monster.greyde.kachalochka.ui.measures.MeasurementFormViewModel
@@ -147,6 +148,7 @@ val appModule =
         viewModelOf(::MeasureViewModel)
         viewModelOf(::VisitViewModel)
         viewModelOf(::MachineFormViewModel)
+        viewModelOf(::PlatformQuestionViewModel)
         viewModelOf(::MineChooserViewModel)
         viewModelOf(::FriendMachineViewModel)
         viewModelOf(::FriendVisitViewModel)

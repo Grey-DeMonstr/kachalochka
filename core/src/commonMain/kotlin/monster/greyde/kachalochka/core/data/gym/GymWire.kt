@@ -91,6 +91,8 @@ internal data class MachineRow(
     @SerialName("updated_at") val updatedAt: String,
     val deleted: Boolean,
     @SerialName("cover_photo") val coverPhoto: String?,
+    // A friend answer kept before this column existed has no value; null is never sent over one.
+    @SerialName("platform_per_side") val platformPerSide: Boolean? = null,
 ) {
     fun toMachine(): Machine =
         Machine(
@@ -107,6 +109,7 @@ internal data class MachineRow(
             updatedAt = Instant.parse(updatedAt),
             deleted = deleted,
             coverPhoto = photoIdOf(coverPhoto),
+            platformPerSide = platformPerSide,
         )
 
     companion object {
@@ -125,6 +128,7 @@ internal data class MachineRow(
                 updatedAt = machine.updatedAt.toString(),
                 deleted = machine.deleted,
                 coverPhoto = machine.coverPhoto?.value,
+                platformPerSide = machine.platformPerSide,
             )
     }
 }

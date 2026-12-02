@@ -26,6 +26,7 @@ import monster.greyde.kachalochka.core.domain.gym.WorkoutSetRepository
 import monster.greyde.kachalochka.core.domain.gym.allOn
 import monster.greyde.kachalochka.core.domain.gym.bestSet
 import monster.greyde.kachalochka.core.domain.gym.calendarDaysBetween
+import monster.greyde.kachalochka.core.domain.gym.convertedWeight
 import monster.greyde.kachalochka.core.domain.gym.groupByMachine
 import monster.greyde.kachalochka.core.domain.gym.lastPyramidStart
 import monster.greyde.kachalochka.core.domain.gym.machineMovedTo
@@ -627,22 +628,21 @@ class VisitViewModel(
         publish()
     }
 
-    /**
-     * [record]'s weight counts by [mine]'s sides and on its platform, so it compares with the
-     * viewer's own.
-     */
+    /** [record]'s weight as [mine] would record it, so it compares with the viewer's own. */
     private fun friendLine(
         record: FriendRecord,
         mine: Machine,
     ): FriendLineUi {
-        val sided = record.record.weight * sideFactor(record.machine.weightMode, mine.weightMode)
-        val shift = -platformShift(mine, record.machine)
-        val weight = roundWeight(sided + shift).coerceAtLeast(0.0)
+        val friend = record.machine
+        val converted =
+            convertedWeight(record.record.weight, friend.unit, mine.unit, mine.weightStep)
+        val sided = converted * sideFactor(friend.weightMode, mine.weightMode)
+        val weight = roundWeight(sided + platformShift(friend, mine)).coerceAtLeast(0.0)
         return FriendLineUi(
             record.friend.userId,
             record.friend.displayName,
             record.friend.avatar,
-            setValue(weight, record.record.reps, record.machine, preferred),
+            setValue(weight, record.record.reps, mine, preferred),
         )
     }
 

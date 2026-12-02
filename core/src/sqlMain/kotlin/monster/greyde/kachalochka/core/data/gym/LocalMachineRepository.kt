@@ -81,6 +81,7 @@ internal fun MachineQueries.write(machine: Machine) =
         machine.deleted,
         machine.unitLabel,
         machine.coverPhoto?.value,
+        machine.platformPerSide,
     )
 
 /** Without its tags, which live in `machine_tag`; the legacy columns are taken and dropped. */
@@ -101,6 +102,7 @@ internal fun machineOf(
     linkId: String?,
     tags: String,
     coverPhoto: String?,
+    platformPerSide: Boolean?,
 ) = Machine(
     id = MachineId(id),
     userId = userId?.let(::UserId),
@@ -115,4 +117,5 @@ internal fun machineOf(
     updatedAt = updatedAt,
     deleted = deleted,
     coverPhoto = photoIdOf(coverPhoto),
+    platformPerSide = platformPerSide,
 )

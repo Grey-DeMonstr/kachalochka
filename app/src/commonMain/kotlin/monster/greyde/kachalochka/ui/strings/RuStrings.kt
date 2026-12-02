@@ -269,6 +269,12 @@ object RuStrings : Strings {
         to: String,
     ) = "Перевести подходы «$removed» из $from в $to"
 
+    override val platformQuestionTitle = "Вес платформы на сторону?"
+    override val platformQuestionText =
+        "Эти тренажёры считают вес на сторону. Отметьте те, у которых вес платформы указан " +
+            "для каждой стороны, а не для всего тренажёра."
+    override val later = "Позже"
+
     override fun mergeHalve(removed: String) =
         "Разделить вес подходов «$removed» пополам, чтобы считать на сторону"
 

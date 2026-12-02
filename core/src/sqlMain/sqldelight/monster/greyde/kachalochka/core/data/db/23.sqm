@@ -1,0 +1,4 @@
+ALTER TABLE machine ADD COLUMN platform_per_side INTEGER;
+
+-- Machines pulled before this version lost the owner's answer.
+UPDATE syncState SET lastPullAt = NULL;

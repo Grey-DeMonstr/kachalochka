@@ -19,16 +19,19 @@ CREATE TABLE machine (
     link_id           TEXT,
     -- Where 12.sqm's ALTER TABLE puts it: a JSON array, read only by the conversion to tag rows.
     tags              TEXT    NOT NULL DEFAULT '[]',
-    -- Last, where 16.sqm's ALTER TABLE puts it.
-    cover_photo       TEXT
+    -- Where 16.sqm's ALTER TABLE puts it.
+    cover_photo       TEXT,
+    -- Last, where 23.sqm's ALTER TABLE puts it. Null until the owner answers.
+    platform_per_side INTEGER AS Boolean
 );
 
 CREATE INDEX machine_updated_at_idx ON machine (updated_at);
 
 upsert:
 INSERT OR REPLACE INTO machine(id, user_id, name, setup_note, weight_mode, platform_weight,
-    platform_included, unit, weight_step, updated_at, deleted, unit_label, cover_photo)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+    platform_included, unit, weight_step, updated_at, deleted, unit_label, cover_photo,
+    platform_per_side)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 byId:
 SELECT * FROM machine WHERE id = ?;
