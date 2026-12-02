@@ -35,7 +35,6 @@ import monster.greyde.kachalochka.core.domain.gym.plannedWithoutSets
 import monster.greyde.kachalochka.core.domain.gym.platformShift
 import monster.greyde.kachalochka.core.domain.gym.previousVisitSets
 import monster.greyde.kachalochka.core.domain.gym.pyramidGroups
-import monster.greyde.kachalochka.core.domain.gym.roundWeight
 import monster.greyde.kachalochka.core.domain.gym.setMovedTo
 import monster.greyde.kachalochka.core.domain.gym.shownOn
 import monster.greyde.kachalochka.core.domain.gym.sideFactor
@@ -80,6 +79,7 @@ import monster.greyde.kachalochka.ui.machine.StandIn
 import monster.greyde.kachalochka.ui.plans.Placement
 import monster.greyde.kachalochka.ui.strings.AppStrings
 import monster.greyde.kachalochka.ui.timer.RestTimer
+import kotlin.math.round
 import kotlin.time.Duration
 import kotlin.time.Instant
 
@@ -637,7 +637,8 @@ class VisitViewModel(
         val converted =
             convertedWeight(record.record.weight, friend.unit, mine.unit, mine.weightStep)
         val sided = converted * sideFactor(friend.weightMode, mine.weightMode)
-        val weight = roundWeight(sided + platformShift(friend, mine)).coerceAtLeast(0.0)
+        // Half a unit: a converted pound weight would read as an odd number like 38.6 kg.
+        val weight = (round((sided + platformShift(friend, mine)) * 2) / 2).coerceAtLeast(0.0)
         return FriendLineUi(
             record.friend.userId,
             record.friend.displayName,

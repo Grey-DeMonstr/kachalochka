@@ -145,7 +145,7 @@ The page shows, from the top:
    friend who has a linked machine with a set on it has a row, in the order of the names. A
    friend with two linked machines has two rows. The weight counts as on the account's own
    machine, so that it compares with its sets:
-   - It is in the unit of the own machine.
+   - It is in the unit of the own machine, to the nearest half unit.
    - It uses the platform weight of the own machine. Example: here the platform is 20 kg; a
      friend's record is +25 kg on a 10 kg platform; the row shows 15 kg.
    - It counts in total or per side as the own machine does. Example: here the weight counts

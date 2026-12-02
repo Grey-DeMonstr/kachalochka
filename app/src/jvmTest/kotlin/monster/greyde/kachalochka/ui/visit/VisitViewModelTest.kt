@@ -2403,7 +2403,7 @@ class VisitViewModelTest {
         val vm = viewModel(two).also { it.selectMachine(ivanPress.id) }
 
         assertEquals(
-            listOf("Oleg · 38.6 kg × 6"),
+            listOf("Oleg · 38.5 kg × 6"),
             vm.state.value
                 ?.page
                 ?.friends
