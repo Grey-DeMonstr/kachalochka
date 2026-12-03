@@ -1,5 +1,11 @@
 Kachalochka - Changelog
 
+1.9.9
+
+- A per-side machine can have its platform weight for each side.
+- Fixed: friends' records on the set screen no longer show odd numbers like 38.6 kg.
+
+
 1.9.8
 
 - Fixed: a friend's record on the set screen now counts per side or in total as your machine does.
