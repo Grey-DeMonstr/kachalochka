@@ -48,7 +48,7 @@ skill, never bump a version or write an entry by hand.
 .\gradlew :androidApp:installDebug       # install on the connected device / emulator
 .\gradlew :app:wasmJsBrowserDevelopmentRun   # web app in the browser
 .\gradlew :app:wasmJsBrowserDistribution     # production web bundle
-supabase db push                         # apply supabase/migrations to the linked project
+supabase db push --remote                # apply supabase/migrations to the linked project
 git config core.hooksPath .githooks      # once per clone: enable the commit hooks
 ```
 

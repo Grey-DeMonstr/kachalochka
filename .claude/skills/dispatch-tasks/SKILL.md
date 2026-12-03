@@ -115,8 +115,8 @@ commit them as one commit.
 
 Run the `release` skill. The user asked for this release when they started `dispatch-tasks`.
 Thus the release rules of `CLAUDE.local.md` apply to each stop of the `release` skill. If the
-run added a file to `supabase/migrations/`, run `supabase db push` before the first push. If
-`master` has no commit after the last tag, there is no release.
+run added a file to `supabase/migrations/`, run `supabase db push --remote` before the first push.
+If `master` has no commit after the last tag, there is no release.
 
 ## Final report
 

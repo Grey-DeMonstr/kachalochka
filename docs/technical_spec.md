@@ -919,7 +919,7 @@ sets store (see [4.8](#48-visits-and-sets)), so a card needs only the day's rows
 ### 5.1 Schema
 
 - The Postgres schema is in SQL migrations under `supabase/migrations/`, applied with the Supabase
-  CLI (`supabase db push`). Never change the schema in the dashboard.
+  CLI (`supabase db push --remote`). Never change the schema in the dashboard.
 - The SQLDelight schema in `core` has the same columns as each synced table. Add a column to both
   in the same commit.
 - A change to the local schema ships a SQLDelight migration (`N.sqm`); SQLDelight derives
