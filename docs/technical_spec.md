@@ -465,7 +465,9 @@ The gym data is in the synced tables `machine`, `visit`, `workout_set`, `machine
   bytes as Postgres' `uuid_generate_v5`.
 - A friend can read the owner's ids, so the server checks each write against its content
   (migration `0027`): a tag's id must be `tag_content_id` of its owner and name, and a link must
-  join a machine and a tag of its own owner.
+  join a machine and a tag of its own owner. An update that leaves the row deleted skips this
+  check (migration `0033`), so a device can always delete a row whose id no longer follows its
+  content. Migration `0033` also moved the machines off the tags that were renamed in place.
 - Readers count a link only between a machine and a tag of the link's owner (`withTagRows` and
   `MachineTag.sq`), so a friend's row is never the owner's tag.
 - `Machine.tags` is the domain view. Both repositories read it from the live links and their tags.
