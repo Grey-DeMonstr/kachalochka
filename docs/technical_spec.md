@@ -465,9 +465,13 @@ The gym data is in the synced tables `machine`, `visit`, `workout_set`, `machine
   bytes as Postgres' `uuid_generate_v5`.
 - A friend can read the owner's ids, so the server checks each write against its content
   (migration `0027`): a tag's id must be `tag_content_id` of its owner and name, and a link must
-  join a machine and a tag of its own owner. An update that leaves the row deleted skips this
-  check (migration `0033`), so a device can always delete a row whose id no longer follows its
-  content. Migration `0033` also moved the machines off the tags that were renamed in place.
+  join a machine and a tag of its own owner. A write that leaves deleted a row its owner already
+  has skips this check (migrations `0033` and `0034`), so a device can always delete a row whose
+  id no longer follows its content. A push is an upsert, and Postgres checks the insert policy
+  on it even when the row exists, so both the insert and the update policies have this rule.
+  The insert policies ask `has_tag_row` and `has_machine_tag_row` (`security definer`, migration
+  `0035`), because a policy that reads its own table recurses.
+  Migration `0033` also moved the machines off the tags that were renamed in place.
 - Readers count a link only between a machine and a tag of the link's owner (`withTagRows` and
   `MachineTag.sq`), so a friend's row is never the owner's tag.
 - `Machine.tags` is the domain view. Both repositories read it from the live links and their tags.
