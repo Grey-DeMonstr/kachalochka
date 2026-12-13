@@ -1,6 +1,7 @@
 package monster.greyde.kachalochka.core.data.sync
 
 import kotlinx.coroutines.test.runTest
+import monster.greyde.kachalochka.core.data.gym.MACHINE_TABLE
 import monster.greyde.kachalochka.core.data.gym.VISIT_TABLE
 import monster.greyde.kachalochka.core.data.gym.VisitNormalizer
 import monster.greyde.kachalochka.core.data.gym.WORKOUT_SET_TABLE
@@ -100,6 +101,20 @@ class SyncAndNormalizeTest {
 
             assertEquals(older, h.visits.byId(older.id))
             assertEquals(emptyList(), h.outbox.pending())
+        }
+
+    @Test
+    fun a_refused_push_and_a_failed_pull_are_reported() =
+        runTest {
+            h.machines.upsert(ownedPress(IVAN))
+            h.gateway.failing = MACHINE_TABLE
+            h.gateway.pullFails = true
+
+            assertFalse(
+                h.pass.runAndNormalize(listOf(IVAN), h.normalizer, h.writes, h.failures::add),
+            )
+
+            assertEquals(listOf("no connection", "no connection"), h.failures.map { it.message })
         }
 
     @Test

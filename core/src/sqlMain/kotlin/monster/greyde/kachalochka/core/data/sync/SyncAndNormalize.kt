@@ -10,9 +10,9 @@ import monster.greyde.kachalochka.core.domain.identity.UserId
  * wrote goes out in a second pass of the same job: requesting one would replace, and so cancel,
  * the job asking for it.
  *
- * An owner whose normalization throws goes to [failed] and leaves the pass clean: every pass
- * normalizes again, and a retry would only repeat the failure sooner. A trainee's visits are left
- * as they are: their trainer may not write them.
+ * Each failed push, pull and normalization goes to [failed]. A failed normalization leaves the
+ * pass clean: every pass normalizes again, and a retry would only repeat the failure sooner. A
+ * trainee's visits are left as they are: their trainer may not write them.
  */
 suspend fun SyncPass.runAndNormalize(
     owners: List<UserId>,
@@ -22,7 +22,7 @@ suspend fun SyncPass.runAndNormalize(
     managed: Set<UserId> = emptySet(),
     trainees: Set<UserId> = emptySet(),
 ): Boolean {
-    val clean = owners.filter { run(listOf(it), managed, trainees) }
+    val clean = owners.filter { run(listOf(it), managed, trainees, failed) }
     // A copy that has not pulled may be older than the server's rows its writes would replace.
     val wrote =
         clean
@@ -36,5 +36,5 @@ suspend fun SyncPass.runAndNormalize(
                 val refreshed = writes.refreshAll(owner)
                 normalized || refreshed
             }.any { it }
-    return if (wrote) run(owners, managed, trainees) else clean.size == owners.size
+    return if (wrote) run(owners, managed, trainees, failed) else clean.size == owners.size
 }

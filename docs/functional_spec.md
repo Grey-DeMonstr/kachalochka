@@ -19,6 +19,8 @@ tells what the app does, screen by screen. Read it before you change a feature o
 - Google is the only sign-in.
 - The app is for persons of 13 years and older.
 - Android syncs every account that is signed in on the device, not only the active account.
+- When the server ends the session of an account, the app signs that account out. Its data stays
+  on the device and syncs after the next sign-in.
 
 ## 2. Home screen and top bar
 

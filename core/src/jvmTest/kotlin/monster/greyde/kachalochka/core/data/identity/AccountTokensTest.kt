@@ -112,14 +112,16 @@ class AccountTokensTest {
         }
 
     @Test
-    fun a_refused_refresh_leaves_no_token() =
+    fun a_refused_refresh_signs_the_account_out_and_is_not_tried_again() =
         runTest {
             store.add(ivan)
-            val tokens =
-                AccountTokens(store, neverLive, refreshTo(null), clockAt(FIXTURE_EXPIRY))
+            val refresh = GatedRefresh { null }.apply { gate.complete(Unit) }
+            val tokens = AccountTokens(store, neverLive, refresh, clockAt(FIXTURE_EXPIRY))
 
             assertNull(tokens.tokenFor(ivan.account.userId))
-            assertEquals(ivan, store.sessionOf(ivan.account.userId))
+            assertNull(tokens.tokenFor(ivan.account.userId))
+            assertNull(store.sessionOf(ivan.account.userId))
+            assertEquals(1, refresh.calls)
         }
 
     @Test

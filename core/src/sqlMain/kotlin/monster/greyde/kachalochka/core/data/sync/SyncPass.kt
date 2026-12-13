@@ -49,8 +49,10 @@ class SyncPass(
         owners: List<UserId>,
         managed: Set<UserId> = emptySet(),
         trainees: Set<UserId> = emptySet(),
-    ): Boolean =
-        owners
+        failed: (Throwable) -> Unit = {},
+    ): Boolean {
+        report = failed
+        return owners
             .map { owner ->
                 session.owner = owner
                 try {
@@ -62,6 +64,10 @@ class SyncPass(
                     session.owner = null
                 }
             }.all { it }
+    }
+
+    // Like session.owner, it holds for the one pass that runs at a time.
+    private var report: (Throwable) -> Unit = {}
 
     private suspend fun push(
         owner: UserId,
@@ -289,7 +295,8 @@ class SyncPass(
     }
 
     // One refused row must not hold back the rest; its entry stays for the next pass.
-    private suspend fun attempt(work: suspend () -> Unit): Boolean = catching { work() }.isSuccess
+    private suspend fun attempt(work: suspend () -> Unit): Boolean =
+        catching { work() }.onFailure(report).isSuccess
 
     private suspend fun <T> db(read: () -> T): T = withContext(dispatcher) { read() }
 

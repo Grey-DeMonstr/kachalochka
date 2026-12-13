@@ -497,7 +497,7 @@ class FamilyFollowerTest {
         }
 
     @Test
-    fun a_parent_whose_refresh_is_refused_reads_no_family_and_keeps_the_child() =
+    fun a_parent_whose_refresh_is_refused_signs_out_with_the_child_and_keeps_its_rows() =
         runTest {
             store.add(ivan)
             reads.children(ivan.account.userId, sasha)
@@ -524,7 +524,7 @@ class FamilyFollowerTest {
 
             FamilyFollower(store, asParent, live) { purged += it }.follow()
 
-            assertEquals(listOf(sasha.userId), managedAccounts().map { it.userId })
+            assertTrue(store.accounts.value.isEmpty())
             assertTrue(purged.isEmpty())
         }
 

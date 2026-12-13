@@ -44,7 +44,12 @@ class AccountTokens(
     private suspend fun renewStored(owner: UserId): String? {
         val session = store.sessionOf(owner) ?: return null
         if (usable(session)) return session.accessToken
-        val renewed = refresh.refresh(session) ?: return null
+        val renewed = refresh.refresh(session)
+        if (renewed == null) {
+            // The server ended the session: a new sign-in is the only way back, as in LiveSession.
+            store.remove(owner)
+            return null
+        }
         store.replaceSession(renewed)
         return renewed.accessToken
     }

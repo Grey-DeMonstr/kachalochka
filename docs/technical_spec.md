@@ -248,8 +248,12 @@ with the UI's writes.
   because a refresh from elsewhere would spend the refresh token that the UI client holds.
 - Other accounts refresh through `refreshSession`. The pass writes the new session to the account
   store before it uses it.
-- A refresh that the server refuses with a 4xx (not 429) skips that account in this pass. A 429 or
-  a network failure fails the pass.
+- A refresh that the server refuses with a 4xx (not 429) signs that account out of the store, as
+  `LiveSession` does (see [4.3](#43-accounts)). Its rows and outbox entries stay for a new sign-in.
+  A refused refresh token never works again, and only a new sign-in gives a new one. A 429 or a
+  network failure fails the pass.
+- Each failed push or pull goes to `FailureLog`, so the network screen shows it as the last
+  failure.
 
 **Screens.** The screens that read their rows once (home, the visit, the calendar and the feed,
 the machines, the plans, the statistics, the measures and the accounts) read again when
