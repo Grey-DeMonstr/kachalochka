@@ -1,5 +1,11 @@
 Kachalochka - Changelog
 
+1.9.10
+
+- Fixed: groups and sync no longer stop working for good when the server ends a sign-in.
+- The network check shows why the last sync failed.
+
+
 1.9.9
 
 - A per-side machine can have its platform weight for each side.
